@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import nodemailer from 'nodemailer';
+import { notificationMessage } from './notification-template.js';
 
 export const signature = (body, secret) => crypto.createHmac('sha256', secret).update(JSON.stringify(body)).digest('hex');
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -13,18 +14,23 @@ export function createHandler({ env = process.env, transport, now = Date.now } =
     }
     if (!env.EMAIL_BRIDGE_SECRET || env.EMAIL_BRIDGE_SECRET.length < 32) return res.status(503).json({ error: 'Email service unavailable' });
     const body = req.body;
-    if (!body || typeof body !== 'object' || Array.isArray(body) || Buffer.byteLength(JSON.stringify(body)) > 2048) return res.status(400).json({ error: 'Invalid request' });
+    if (!body || typeof body !== 'object' || Array.isArray(body) || Buffer.byteLength(JSON.stringify(body)) > 8192) return res.status(400).json({ error: 'Invalid request' });
     const supplied = typeof req.headers.authorization === 'string' ? req.headers.authorization.replace(/^Bearer /, '') : '';
     const expected = signature(body, env.EMAIL_BRIDGE_SECRET);
     if (!/^[a-f0-9]{64}$/.test(supplied) || !crypto.timingSafeEqual(Buffer.from(supplied, 'hex'), Buffer.from(expected, 'hex'))) return res.status(401).json({ error: 'Unauthorized' });
-    const { email, purpose, token, name, timestamp, nonce } = body;
+    const { email, purpose, token, name, timestamp, nonce, notification } = body;
     if (typeof email !== 'string' || email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) ||
-        !['registration', 'password-reset', 'verification'].includes(purpose) ||
-        typeof token !== 'string' || !(purpose === 'verification' ? /^[a-f0-9]{64}$/ : /^\d{6}$/).test(token) ||
+        !['registration', 'password-reset', 'verification', 'notification'].includes(purpose) ||
+        typeof token !== 'string' || !(purpose === 'notification' ? /^$/ : purpose === 'verification' ? /^[a-f0-9]{64}$/ : /^\d{6}$/).test(token) ||
         typeof name !== 'string' || name.length > 200 || /[\r\n]/.test(name) ||
         !Number.isSafeInteger(timestamp) || Math.abs(now() - timestamp) > 60000 ||
         typeof nonce !== 'string' || !/^[a-f0-9]{32}$/.test(nonce) ||
-        Object.keys(body).some(key => !['email', 'purpose', 'token', 'name', 'timestamp', 'nonce'].includes(key))) return res.status(400).json({ error: 'Invalid request' });
+        Object.keys(body).some(key => !['email', 'purpose', 'token', 'name', 'timestamp', 'nonce', ...(purpose === 'notification' ? ['notification'] : [])].includes(key))) return res.status(400).json({ error: 'Invalid request' });
+    let rendered;
+    if (purpose === 'notification') {
+      try { rendered = notificationMessage(notification, name, env.APP_URL); }
+      catch { return res.status(400).json({ error: 'Invalid notification or application URL' }); }
+    }
     try {
       if (!env.SMTP_USER || !env.SMTP_PASS) throw new Error('Missing credentials');
       const subject = purpose === 'password-reset' ? 'Password Reset OTP - ShortJob' : purpose === 'verification' ? 'Verify Your Email - ShortJob' : 'Your ShortJob Verification Code';
@@ -43,7 +49,7 @@ export function createHandler({ env = process.env, transport, now = Date.now } =
         connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
         disableFileAccess: true, disableUrlAccess: true });
       // Await delivery: serverless invocations may freeze after responding.
-      const result = await mailer.sendMail({ from: { name: 'ShortJob', address: env.SMTP_USER }, to: { address: email }, subject, text, html });
+      const result = await mailer.sendMail({ from: { name: 'ShortJob', address: env.SMTP_USER }, to: { address: email }, ...(rendered || { subject, text, html }) });
       if (result.rejected?.length || (result.accepted && !result.accepted.length)) throw new Error('Recipient rejected');
       return res.status(200).json({ accepted: true });
     } catch {

@@ -373,7 +373,7 @@ const AdminSettings = () => {
               <SettingToggle
                 icon={Bell}
                 title="Email Notifications"
-                description="Keep email notifications enabled for future report and moderation alerts."
+                description="Email creators about moderation decisions and users about job applications and status updates. Registration and password reset emails always remain enabled."
                 checked={settings.emailNotifications}
                 onClick={() =>
                   handleChange(

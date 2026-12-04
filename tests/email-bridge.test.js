@@ -47,3 +47,15 @@ test('relay builds all ShortJob templates and escapes names', async () => {
   assert.match(messages[2].html,/https:\/\/shortjob.example.com\/verify-email\/a{64}/);
   assert.ok(messages.every(m=>m.from.name==='ShortJob'));
 });
+
+test('notification relay rejects arbitrary types, HTML fields and external links', async () => {
+  let sent=0;
+  const handler=createHandler({env:{EMAIL_BRIDGE_SECRET:secret,SMTP_USER:'sender@example.com',SMTP_PASS:'private',APP_URL:'https://shortjob.example.com'},transport:{sendMail:async()=>{sent++;return {accepted:['member@example.com']};}}});
+  const valid={type:'content_approved',message:'Approved <b>post</b>',link:'/post/64b000000000000000000001'};
+  for (const notification of [{...valid,type:'unknown'},{...valid,type:'__proto__'},{...valid,link:'//evil.example.com'},{...valid,link:'https://evil.example.com'},{...valid,html:'<b>HTML</b>'},{...valid,message:'x'.repeat(2001)},null,valid]) {
+    const body={email:'member@example.com',name:'Member',purpose:'notification',token:'',notification,timestamp:Date.now(),nonce:'a'.repeat(32)};
+    const res=response(); await handler({method:'POST',headers:{authorization:'Bearer '+signature(body,secret)},body},res);
+    assert.equal(res.code,notification===valid?200:400);
+  }
+  assert.equal(sent,1);
+});
