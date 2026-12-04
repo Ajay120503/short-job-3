@@ -191,7 +191,7 @@ const EditProfile = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto p-4 md:p-6 pb-20">
+    <div className="form-page max-w-3xl mx-auto p-4 md:p-6 pb-20">
       <h1 className="text-2xl font-bold font-heading mb-6">Edit Profile</h1>
 
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -199,7 +199,7 @@ const EditProfile = () => {
         {/* Profile Picture */}
         <div className="card bg-base-100 border border-base-300/50 p-4">
           <h3 className="font-semibold text-sm mb-3">Profile Picture</h3>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <div className="relative">
               <div className="w-24 h-24 rounded-full bg-placeholder overflow-hidden ring-4 ring-base-200">
                 {previewUrl ? (
@@ -244,7 +244,7 @@ const EditProfile = () => {
         {/* Institution Picture */}
         <div className="card bg-base-100 border border-base-300/50 p-4">
           <h3 className="font-semibold text-sm mb-3">Institution Logo</h3>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <div className="w-24 h-24 rounded-xl bg-base-200 overflow-hidden ring-2 ring-base-300 flex items-center justify-center">
               {institutionPreview ? (
                 <img
@@ -598,7 +598,7 @@ const EditProfile = () => {
               />
               {errors.state && <FieldError>{errors.state}</FieldError>}
             </div>
-            <div className="form-control col-span-2">
+            <div className="form-control sm:col-span-2">
               <label className="label py-0 pb-1">
                 <span className="label-text text-xs font-medium">Address</span>
               </label>
@@ -614,7 +614,7 @@ const EditProfile = () => {
                 <p className="mt-1 text-xs text-error">{errors.address}</p>
               )}
             </div>
-            <div className="form-control col-span-2">
+            <div className="form-control sm:col-span-2">
               <label className="label py-0 pb-1">
                 <span className="label-text text-xs font-medium">
                   LinkedIn URL
@@ -633,7 +633,7 @@ const EditProfile = () => {
                 <FieldError>{errors.linkedinUrl}</FieldError>
               )}
             </div>
-            <div className="form-control col-span-2">
+            <div className="form-control sm:col-span-2">
               <label className="label py-0 pb-1">
                 <span className="label-text text-xs font-medium">
                   Interests (comma separated)
@@ -655,7 +655,7 @@ const EditProfile = () => {
         {/* Resume Upload */}
         <div className="card bg-base-100 border border-base-300/50 p-4">
           <h3 className="font-semibold text-sm mb-3">CV</h3>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             {user?.resumeUrl && (
               <a
                 href={user.resumeUrl}

@@ -1820,3 +1820,107 @@ select.select:disabled {
   .login-history-record + .login-history-record { border-top: 1px solid var(--color-base-300); }
   .login-history-record p { overflow-wrap: anywhere; }
 }
+
+/* Form controls must shrink inside grids, flex rows and narrow dialogs. */
+.form-control {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+:where(.input, .select, .textarea, .file-input) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.form-control > :where(.input, .select, .textarea, .file-input),
+.form-control > .relative > :where(.input, .select, .textarea, .file-input) {
+  inline-size: 100%;
+}
+
+.form-control :where(.label, .label-text, .label-text-alt) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.form-control .label > svg,
+.form-control .label-text > svg {
+  flex-shrink: 0;
+}
+
+.form-page :where(form, fieldset, .card),
+.auth-form-panel :where(form, fieldset, .grid > *) {
+  min-inline-size: 0;
+}
+
+@media (max-width: 767px) {
+  /* Form pages keep an inset even when feed and listing pages are edge-to-edge. */
+  .app-main > .form-page[class*="max-w-"] {
+    padding: 1rem max(1rem, env(safe-area-inset-right)) 1.5rem max(1rem, env(safe-area-inset-left)) !important;
+  }
+
+  .app-main > .form-page[class*="max-w-"] > :is(h1, [data-page-header]),
+  .app-main > .form-page[class*="max-w-"] > .flex:first-child {
+    padding: 0 !important;
+    margin-bottom: 1.5rem !important;
+  }
+
+  .app-main > .form-page[class*="max-w-"] > .card,
+  .app-main > .form-page[class*="max-w-"] > form > .card {
+    padding: 0;
+  }
+
+  .app-main > .form-page > form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .app-main > .form-page > form > * {
+    margin-block: 0;
+  }
+
+  :where(.app-main, .auth-layout, .z-app-modal) :where(input.input, select.select, .file-input) {
+    min-height: 2.75rem;
+  }
+
+  :where(.app-main, .auth-layout, .z-app-modal) textarea.textarea {
+    padding-block: 0.75rem;
+    line-height: 1.5;
+  }
+
+  :where(.app-main, .auth-layout, .z-app-modal) .form-control > .label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    height: auto;
+    min-height: 0;
+  }
+
+  .form-control > .label-text-alt {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  :where(.form-page, .auth-form-panel) .btn:not(.btn-circle):not(.btn-square) {
+    overflow-wrap: anywhere;
+    max-inline-size: 100%;
+  }
+
+  :where(.form-page, .auth-form-panel) .btn[type="submit"] {
+    min-height: 2.75rem !important;
+  }
+
+  .app-main:has(> .form-page) {
+    scroll-padding-block: 1rem calc(5rem + env(safe-area-inset-bottom));
+  }
+
+  .form-page :where(input, select, textarea, button) {
+    scroll-margin-block: 1rem;
+  }
+
+  .auth-form-panel {
+    padding-inline: 1rem;
+  }
+}

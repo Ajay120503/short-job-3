@@ -345,7 +345,7 @@ const CompleteProfile = () => {
         {errors.bio && <FieldError>{errors.bio}</FieldError>}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="form-control">
           <label className="label pb-1">
             <span className="label-text font-medium text-sm">Date of Birth</span>
@@ -395,7 +395,7 @@ const CompleteProfile = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="form-control">
           <label className="label pb-1">
             <span className="label-text font-medium text-sm">City</span>

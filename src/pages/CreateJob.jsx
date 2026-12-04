@@ -429,7 +429,7 @@ const CreateJob = () => {
   if (Number(user.age) < 18) return <ProfileGate message="You must be 18 or older to post a job on ShorJob." allowEdit={false} />;
 
   return (
-    <div className="max-w-3xl mx-auto p-4 md:p-6">
+    <div className="form-page max-w-3xl mx-auto p-4 md:p-6">
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
         <button
@@ -547,7 +547,7 @@ const CreateJob = () => {
                 <FieldError>{errors.shortJobType}</FieldError>
               )}
             </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(6rem,0.45fr)] gap-3">
               <div className="form-control">
                 <label className="label pb-1">
                   <span className="label-text text-sm font-medium">
@@ -741,7 +741,7 @@ const CreateJob = () => {
                 </div>
                 <div className="form-control">
                   <label className="label py-0 pb-1"><span className="label-text text-xs font-medium">Coordinates <OptionalMark /></span></label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <input
                     type="number"
                     step="any"
@@ -825,7 +825,7 @@ const CreateJob = () => {
                     />
                     <select
                       name="currency"
-                      className="select select-bordered w-24 h-12 text-sm"
+                      className="select select-bordered w-24 shrink-0 h-12 text-sm"
                       value={form.currency}
                       onChange={handleChange}
                     >

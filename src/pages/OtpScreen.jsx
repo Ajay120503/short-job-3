@@ -145,7 +145,7 @@ const OtpScreen = () => {
         </p>
       </div>
 
-      <div className="mb-5 flex items-center justify-center gap-2">
+      <div className="mb-5 grid grid-cols-6 gap-1.5 sm:gap-2">
         {Array.from({ length: OTP_LENGTH }).map((_, i) => (
           <input
             key={i}
@@ -157,7 +157,7 @@ const OtpScreen = () => {
             onChange={(e) => handleOtpChange(i, e.target.value)}
             onKeyDown={(e) => handleKeyDown(i, e)}
             onPaste={handlePaste}
-            className={`h-12 w-10 rounded-xl border bg-base-100 text-center text-xl font-bold transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:w-12 ${
+            className={`h-12 w-full min-w-0 rounded-xl border bg-base-100 text-center text-xl font-bold transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 ${
               activeError ? "border-error" : "border-base-300"
             }`}
             aria-label={`OTP digit ${i + 1}`}
