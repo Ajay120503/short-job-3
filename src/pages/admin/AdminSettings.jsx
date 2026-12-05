@@ -56,6 +56,7 @@ const AdminSettings = () => {
   const navigate = useNavigate();
   const [settings, setSettings] = useState({
     autoApprove: false,
+    autoBlockFakeJobs: false,
     autoBlockThreshold: 3,
     emailNotifications: true,
     loginAuditEnabled: false,
@@ -332,7 +333,7 @@ const AdminSettings = () => {
               <div className="p-4 rounded-lg bg-base-200/50 border border-base-300/50">
                 <label className="label pb-1">
                   <span className="label-text text-xs font-semibold">
-                    Auto-Block Threshold
+                    Fake Job Limit
                   </span>
                 </label>
                 <input
@@ -346,12 +347,19 @@ const AdminSettings = () => {
                   }
                 />
                 <p className="text-xs text-base-content/50 mt-2">
-                  Report threshold reserved for automated enforcement workflows.
+                  Default: 3 distinct fake jobs. Rechecking the same job does not add another strike. Unblocking a user resets their strike count.
                 </p>
               </div>
             </div>
 
             <div className="mt-4 grid gap-3">
+              <SettingToggle
+                icon={Shield}
+                title="Automatically Block Fake Job Posters"
+                description="Enable job safety checks and suspend users who reach the fake job limit. Only high-risk reject decisions count; caution flags and ordinary manual rejections do not. Admin accounts are excluded."
+                checked={settings.autoBlockFakeJobs}
+                onClick={() => handleChange("autoBlockFakeJobs", !settings.autoBlockFakeJobs)}
+              />
               <SettingToggle
                 icon={MessageSquareWarning}
                 title="Require Rejection Notes"

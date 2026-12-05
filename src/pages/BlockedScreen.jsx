@@ -228,7 +228,7 @@ const BlockedScreen = () => {
 
                     <div className="mt-6 flex flex-col sm:flex-row gap-3">
                       <a
-                        href="mailto:support@ShortJob.in"
+                        href="mailto:ajaykandhare0503@gmail.com"
                         className="btn btn-primary gap-2"
                       >
                         <Mail className="w-4 h-4" />
