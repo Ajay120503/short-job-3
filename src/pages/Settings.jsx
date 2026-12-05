@@ -23,7 +23,7 @@ import ConfirmModal from "../components/common/ConfirmModal";
 import UserAvatar from "../components/common/UserAvatar";
 import API from "../utils/axios";
 import toast from "../utils/toast";
-import { canApplyToJobs, getUserRoleLabel } from "../utils/badgeUtils";
+import { canApplyToJobs, getUserRoleLabel, isSuperAdminUser } from "../utils/badgeUtils";
 import {
   canUseSpecialStyle,
   getSpecialUserStyle,
@@ -199,6 +199,7 @@ const Settings = () => {
   const [appFontMode, setAppFontMode] = useState(getStoredFontMode);
   const specialStyle = getSpecialUserStyle(user);
   const canStyleProfile = canUseSpecialStyle(user);
+  const isSuperAdmin = isSuperAdminUser(user);
 
   useEffect(() => {
     if (!location.hash) return;
@@ -326,6 +327,7 @@ const Settings = () => {
   };
 
   const handleDeleteAccount = async () => {
+    if (isSuperAdmin) return;
     try {
       await deleteAccount();
       toast.success("Your account has been deleted.");
@@ -685,13 +687,15 @@ const Settings = () => {
             id="danger-zone-settings"
             icon={Trash2}
             title="Danger Zone"
-            description="Permanently delete your account and all associated data."
+            description={isSuperAdmin
+              ? "Super admin accounts are protected and cannot be deleted."
+              : "Permanently delete your account and all associated data."}
             tone="error"
           >
             <button
               onClick={() => setShowDeleteModal(true)}
               className="btn btn-error w-full gap-2"
-              disabled={isLoading}
+              disabled={isLoading || isSuperAdmin}
             >
               <Trash2 className="h-4 w-4" />
               Delete Account
@@ -714,7 +718,7 @@ const Settings = () => {
       />
 
       <ConfirmModal
-        isOpen={showDeleteModal}
+        isOpen={showDeleteModal && !isSuperAdmin}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={handleDeleteAccount}
         title="Delete Your Account?"
